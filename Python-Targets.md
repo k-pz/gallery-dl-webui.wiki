@@ -1,0 +1,131 @@
+# Targets
+
+Auto-generated from `backend.targets`.
+
+---
+
+<a id="backend.targets"></a>
+
+# backend.targets
+
+<a id="backend.targets.router"></a>
+
+# backend.targets.router
+
+<a id="backend.targets.models"></a>
+
+# backend.targets.models
+
+<a id="backend.targets.models.Unset"></a>
+
+## Unset Objects
+
+```python
+class Unset()
+```
+
+Sentinel allowing update_target to distinguish "leave as-is" from "set to NULL".
+
+<a id="backend.targets.service"></a>
+
+# backend.targets.service
+
+Database operations on the `targets` table.
+
+<a id="backend.targets.service.upsert"></a>
+
+#### upsert
+
+```python
+async def upsert(db: aiosqlite.Connection, url: str, extractor: str | None,
+                 output_dir: str | None) -> Target
+```
+
+Find a target by URL, or create a fresh one. Updates output_dir/extractor
+from the latest submit so the next poll reuses what the user picked.
+
+<a id="backend.targets.service.list_all"></a>
+
+#### list\_all
+
+```python
+async def list_all(db: aiosqlite.Connection) -> list[TargetSummary]
+```
+
+List every target with a tiny summary of its latest download.
+
+<a id="backend.targets.service.get_summary"></a>
+
+#### get\_summary
+
+```python
+async def get_summary(db: aiosqlite.Connection,
+                      id_: int) -> TargetSummary | None
+```
+
+Single-row equivalent of list_all — for routes that return one summary.
+
+<a id="backend.targets.service.set_name"></a>
+
+#### set\_name
+
+```python
+async def set_name(db: aiosqlite.Connection, id_: int,
+                   name: str) -> Target | None
+```
+
+Capture or refresh the human-readable series name (no-op when empty).
+
+<a id="backend.targets.utils"></a>
+
+# backend.targets.utils
+
+Human-readable durations.
+
+Accept compact specs like `30s`, `5m`, `2h`, `1d`, `1w`, `2h30m`, `1w2d3h`.
+Whitespace between parts is tolerated. Bare numbers without a unit are
+rejected — `60` is ambiguous (seconds? minutes?).
+
+<a id="backend.targets.poller"></a>
+
+# backend.targets.poller
+
+Periodic watcher: re-queue downloads for watched targets whose period has elapsed.
+
+The poller wakes on a fixed cadence (TICK_SECONDS), pulls every watched target,
+and for each one whose `last_polled_at + period <= now` enqueues a fresh
+download via downloads.service.insert_pending and nudges the Worker. The poller
+does not itself run downloads — it only seeds them. If a target already has an
+in-flight download we skip it: a single watched target should never have two
+concurrent download rows.
+
+<a id="backend.targets.poller.Poller"></a>
+
+## Poller Objects
+
+```python
+class Poller()
+```
+
+<a id="backend.targets.poller.Poller.notify"></a>
+
+#### notify
+
+```python
+def notify() -> None
+```
+
+Wake the poller early — e.g. when a target's watch flag flips on.
+
+<a id="backend.targets.exceptions"></a>
+
+# backend.targets.exceptions
+
+<a id="backend.targets.schemas"></a>
+
+# backend.targets.schemas
+
+<a id="backend.targets.dependencies"></a>
+
+# backend.targets.dependencies
+

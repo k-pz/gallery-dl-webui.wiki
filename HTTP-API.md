@@ -1,0 +1,443 @@
+# HTTP API
+
+Generated from the live FastAPI app — **OpenAPI 3.1.0**, `gallery-dl-webui` v0.1.0.
+
+Raw spec: [`api-spec.json`](api-spec.json) (commit it to your API client of choice).
+
+## Endpoints
+
+### config
+
+#### `GET /api/config`
+
+_Get Config_
+
+**Responses**
+
+| Status | Body | Description |
+|---|---|---|
+| `200` | [`AppConfigOut`](#schema-appconfigout) | Successful Response |
+
+
+#### `PUT /api/config`
+
+_Put Config_
+
+**Request body** (required): [`AppConfigIn`](#schema-appconfigin)
+
+
+**Responses**
+
+| Status | Body | Description |
+|---|---|---|
+| `200` | [`AppConfigOut`](#schema-appconfigout) | Successful Response |
+| `422` | [`HTTPValidationError`](#schema-httpvalidationerror) | Validation Error |
+
+
+### downloads
+
+#### `GET /api/downloads`
+
+_List Downloads_
+
+**Responses**
+
+| Status | Body | Description |
+|---|---|---|
+| `200` | [`DownloadOut`](#schema-downloadout)[] | Successful Response |
+
+
+#### `POST /api/downloads`
+
+_Create Download_
+
+**Request body** (required): [`DownloadCreate`](#schema-downloadcreate)
+
+
+**Responses**
+
+| Status | Body | Description |
+|---|---|---|
+| `200` | [`DownloadOut`](#schema-downloadout) | Successful Response |
+| `422` | [`HTTPValidationError`](#schema-httpvalidationerror) | Validation Error |
+
+
+#### `GET /api/downloads/{download_id}`
+
+_Get Download_
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| `download_id` | path | integer | yes |  |
+
+
+**Responses**
+
+| Status | Body | Description |
+|---|---|---|
+| `200` | [`DownloadOut`](#schema-downloadout) | Successful Response |
+| `422` | [`HTTPValidationError`](#schema-httpvalidationerror) | Validation Error |
+
+
+#### `POST /api/downloads/{download_id}/cancel`
+
+_Cancel Download_
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| `download_id` | path | integer | yes |  |
+
+
+**Responses**
+
+| Status | Body | Description |
+|---|---|---|
+| `200` | [`DownloadOut`](#schema-downloadout) | Successful Response |
+| `422` | [`HTTPValidationError`](#schema-httpvalidationerror) | Validation Error |
+
+
+#### `GET /api/downloads/{download_id}/progress`
+
+_Get Progress_
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| `download_id` | path | integer | yes |  |
+
+
+**Responses**
+
+| Status | Body | Description |
+|---|---|---|
+| `200` | [`ProgressOut`](#schema-progressout) | Successful Response |
+| `422` | [`HTTPValidationError`](#schema-httpvalidationerror) | Validation Error |
+
+
+#### `POST /api/downloads/{download_id}/requeue`
+
+_Requeue Download_
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| `download_id` | path | integer | yes |  |
+
+
+**Responses**
+
+| Status | Body | Description |
+|---|---|---|
+| `200` | [`DownloadOut`](#schema-downloadout) | Successful Response |
+| `422` | [`HTTPValidationError`](#schema-httpvalidationerror) | Validation Error |
+
+
+### health
+
+#### `GET /api/health`
+
+_Health_
+
+**Responses**
+
+| Status | Body | Description |
+|---|---|---|
+| `200` | object | Successful Response |
+
+
+### library
+
+#### `GET /api/library/export`
+
+_Export Library_
+
+**Responses**
+
+| Status | Body | Description |
+|---|---|---|
+| `200` | — | Successful Response |
+
+
+#### `POST /api/library/import`
+
+_Import Library_
+
+**Responses**
+
+| Status | Body | Description |
+|---|---|---|
+| `200` | [`LibraryImportResult`](#schema-libraryimportresult) | Successful Response |
+
+
+### output_dirs
+
+#### `GET /api/output-dirs`
+
+_List Output Dirs_
+
+**Responses**
+
+| Status | Body | Description |
+|---|---|---|
+| `200` | [`DirEntry`](#schema-direntry)[] | Successful Response |
+
+
+#### `POST /api/output-dirs`
+
+_Create Output Dir_
+
+**Request body** (required): [`DirCreate`](#schema-dircreate)
+
+
+**Responses**
+
+| Status | Body | Description |
+|---|---|---|
+| `200` | [`DirEntry`](#schema-direntry) | Successful Response |
+| `422` | [`HTTPValidationError`](#schema-httpvalidationerror) | Validation Error |
+
+
+### targets
+
+#### `GET /api/targets`
+
+_List Targets_
+
+**Responses**
+
+| Status | Body | Description |
+|---|---|---|
+| `200` | [`TargetOut`](#schema-targetout)[] | Successful Response |
+
+
+#### `GET /api/targets/{target_id}`
+
+_Get Target_
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| `target_id` | path | integer | yes |  |
+
+
+**Responses**
+
+| Status | Body | Description |
+|---|---|---|
+| `200` | [`TargetOut`](#schema-targetout) | Successful Response |
+| `422` | [`HTTPValidationError`](#schema-httpvalidationerror) | Validation Error |
+
+
+#### `PATCH /api/targets/{target_id}`
+
+_Update Target_
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| `target_id` | path | integer | yes |  |
+
+
+**Request body** (required): [`TargetUpdate`](#schema-targetupdate)
+
+
+**Responses**
+
+| Status | Body | Description |
+|---|---|---|
+| `200` | [`TargetOut`](#schema-targetout) | Successful Response |
+| `422` | [`HTTPValidationError`](#schema-httpvalidationerror) | Validation Error |
+
+
+#### `DELETE /api/targets/{target_id}`
+
+_Delete Target_
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| `target_id` | path | integer | yes |  |
+
+
+**Responses**
+
+| Status | Body | Description |
+|---|---|---|
+| `200` | object | Successful Response |
+| `422` | [`HTTPValidationError`](#schema-httpvalidationerror) | Validation Error |
+
+
+#### `POST /api/targets/{target_id}/poll`
+
+_Poll Target_
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| `target_id` | path | integer | yes |  |
+
+
+**Responses**
+
+| Status | Body | Description |
+|---|---|---|
+| `200` | [`TargetOut`](#schema-targetout) | Successful Response |
+| `422` | [`HTTPValidationError`](#schema-httpvalidationerror) | Validation Error |
+
+
+## Schemas
+
+### <a id="schema-appconfigin"></a>`AppConfigIn`
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `postprocess_root` | string \| null | yes |  |
+| `postprocess_default_output_dir` | string \| null | yes |  |
+| `delete_raw_after_pack` | boolean | yes |  |
+| `default_watch_period` | string \| null | no |  |
+
+
+### <a id="schema-appconfigout"></a>`AppConfigOut`
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `postprocess_root` | string \| null | yes |  |
+| `postprocess_default_output_dir` | string \| null | yes |  |
+| `postprocess_known_output_dirs` | string[] | yes |  |
+| `delete_raw_after_pack` | boolean | yes |  |
+| `default_watch_period` | string | yes |  |
+
+
+### <a id="schema-chapterprogress"></a>`ChapterProgress`
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes |  |
+| `files_total` | integer | yes |  |
+| `files_present` | integer | yes |  |
+| `stage` | string | yes |  |
+
+
+### <a id="schema-dircreate"></a>`DirCreate`
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `path` | string | yes |  |
+
+
+### <a id="schema-direntry"></a>`DirEntry`
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `path` | string | yes |  |
+| `name` | string | yes |  |
+| `depth` | integer | yes |  |
+
+
+### <a id="schema-downloadcreate"></a>`DownloadCreate`
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `url` | string | yes |  |
+| `output_dir` | string \| null | no |  |
+
+
+### <a id="schema-downloadout"></a>`DownloadOut`
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id` | integer | yes |  |
+| `url` | string | yes |  |
+| `name` | string \| null | yes |  |
+| `extractor` | string \| null | yes |  |
+| `status` | string | yes |  |
+| `created_at` | string | yes |  |
+| `started_at` | string \| null | yes |  |
+| `finished_at` | string \| null | yes |  |
+| `exit_code` | integer \| null | yes |  |
+| `files_downloaded` | integer | yes |  |
+| `files_expected` | integer \| null | yes |  |
+| `chapters_total` | integer \| null | yes |  |
+| `error` | string \| null | yes |  |
+| `postprocess_status` | string \| null | yes |  |
+| `postprocess_chapters_packed` | integer \| null | yes |  |
+| `postprocess_error` | string \| null | yes |  |
+| `output_dir` | string \| null | yes |  |
+| `target_id` | integer \| null | yes |  |
+
+
+### <a id="schema-httpvalidationerror"></a>`HTTPValidationError`
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `detail` | [`ValidationError`](#schema-validationerror)[] | no |  |
+
+
+### <a id="schema-libraryimportresult"></a>`LibraryImportResult`
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `imported` | integer | yes |  |
+| `updated` | integer | yes |  |
+| `errors` | string[] | yes |  |
+
+
+### <a id="schema-progressout"></a>`ProgressOut`
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `status` | string | yes |  |
+| `files_expected` | integer \| null | yes |  |
+| `files_present` | integer | yes |  |
+| `chapters` | [`ChapterProgress`](#schema-chapterprogress)[] | yes |  |
+
+
+### <a id="schema-targetout"></a>`TargetOut`
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id` | integer | yes |  |
+| `url` | string | yes |  |
+| `name` | string \| null | yes |  |
+| `extractor` | string \| null | yes |  |
+| `output_dir` | string \| null | yes |  |
+| `watched` | boolean | yes |  |
+| `watch_period` | string \| null | yes |  |
+| `last_polled_at` | string \| null | yes |  |
+| `created_at` | string | yes |  |
+| `last_download_id` | integer \| null | yes |  |
+| `last_status` | string \| null | yes |  |
+| `last_finished_at` | string \| null | yes |  |
+| `last_created_at` | string \| null | yes |  |
+| `download_count` | integer | yes |  |
+
+
+### <a id="schema-targetupdate"></a>`TargetUpdate`
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `watched` | boolean \| null | no |  |
+| `watch_period` | string \| null | no |  |
+| `output_dir` | string \| null | no |  |
+
+
+### <a id="schema-validationerror"></a>`ValidationError`
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `loc` | string \| integer[] | yes |  |
+| `msg` | string | yes |  |
+| `type` | string | yes |  |
+| `input` | any | no |  |
+| `ctx` | object | no |  |
+
