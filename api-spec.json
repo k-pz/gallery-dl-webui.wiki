@@ -3,6 +3,17 @@
     "schemas": {
       "AppConfigIn": {
         "properties": {
+          "chapter_naming_template": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chapter Naming Template"
+          },
           "default_watch_period": {
             "anyOf": [
               {
@@ -51,6 +62,10 @@
       },
       "AppConfigOut": {
         "properties": {
+          "chapter_naming_template": {
+            "title": "Chapter Naming Template",
+            "type": "string"
+          },
           "default_watch_period": {
             "title": "Default Watch Period",
             "type": "string"
@@ -94,7 +109,8 @@
           "postprocess_default_output_dir",
           "postprocess_known_output_dirs",
           "delete_raw_after_pack",
-          "default_watch_period"
+          "default_watch_period",
+          "chapter_naming_template"
         ],
         "title": "AppConfigOut",
         "type": "object"
@@ -179,6 +195,11 @@
           "url": {
             "title": "Url",
             "type": "string"
+          },
+          "watched": {
+            "default": false,
+            "title": "Watched",
+            "type": "boolean"
           }
         },
         "required": [
@@ -413,6 +434,96 @@
           "errors"
         ],
         "title": "LibraryImportResult",
+        "type": "object"
+      },
+      "MaintenanceJobOut": {
+        "properties": {
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "status",
+          "created_at",
+          "started_at",
+          "finished_at",
+          "result",
+          "error"
+        ],
+        "title": "MaintenanceJobOut",
+        "type": "object"
+      },
+      "MaintenanceScheduleIn": {
+        "properties": {
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "MaintenanceScheduleIn",
         "type": "object"
       },
       "ProgressOut": {
@@ -1037,6 +1148,70 @@
         "summary": "Import Library",
         "tags": [
           "library"
+        ]
+      }
+    },
+    "/api/maintenance/jobs": {
+      "get": {
+        "operationId": "listMaintenanceJobs",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MaintenanceJobOut"
+                  },
+                  "title": "Response Listmaintenancejobs",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Maintenance Jobs",
+        "tags": [
+          "maintenance"
+        ]
+      },
+      "post": {
+        "operationId": "scheduleMaintenanceJob",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MaintenanceScheduleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceJobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Schedule Maintenance Job",
+        "tags": [
+          "maintenance"
         ]
       }
     },

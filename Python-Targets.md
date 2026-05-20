@@ -37,8 +37,11 @@ Database operations on the `targets` table.
 #### upsert
 
 ```python
-async def upsert(db: aiosqlite.Connection, url: str, extractor: str | None,
-                 output_dir: str | None) -> Target
+async def upsert(db: aiosqlite.Connection,
+                 url: str,
+                 extractor: str | None,
+                 output_dir: str | None,
+                 watched: bool = False) -> Target
 ```
 
 Find a target by URL, or create a fresh one. Updates output_dir/extractor

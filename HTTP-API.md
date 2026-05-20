@@ -175,6 +175,34 @@ _Import Library_
 | `200` | [`LibraryImportResult`](#schema-libraryimportresult) | Successful Response |
 
 
+### maintenance
+
+#### `GET /api/maintenance/jobs`
+
+_List Maintenance Jobs_
+
+**Responses**
+
+| Status | Body | Description |
+|---|---|---|
+| `200` | [`MaintenanceJobOut`](#schema-maintenancejobout)[] | Successful Response |
+
+
+#### `POST /api/maintenance/jobs`
+
+_Schedule Maintenance Job_
+
+**Request body** (required): [`MaintenanceScheduleIn`](#schema-maintenanceschedulein)
+
+
+**Responses**
+
+| Status | Body | Description |
+|---|---|---|
+| `200` | [`MaintenanceJobOut`](#schema-maintenancejobout) | Successful Response |
+| `422` | [`HTTPValidationError`](#schema-httpvalidationerror) | Validation Error |
+
+
 ### output_dirs
 
 #### `GET /api/output-dirs`
@@ -305,6 +333,7 @@ _Poll Target_
 | `postprocess_default_output_dir` | string \| null | yes |  |
 | `delete_raw_after_pack` | boolean | yes |  |
 | `default_watch_period` | string \| null | no |  |
+| `chapter_naming_template` | string \| null | no |  |
 
 
 ### <a id="schema-appconfigout"></a>`AppConfigOut`
@@ -316,6 +345,7 @@ _Poll Target_
 | `postprocess_known_output_dirs` | string[] | yes |  |
 | `delete_raw_after_pack` | boolean | yes |  |
 | `default_watch_period` | string | yes |  |
+| `chapter_naming_template` | string | yes |  |
 
 
 ### <a id="schema-chapterprogress"></a>`ChapterProgress`
@@ -350,6 +380,7 @@ _Poll Target_
 |---|---|---|---|
 | `url` | string | yes |  |
 | `output_dir` | string \| null | no |  |
+| `watched` | boolean | no |  |
 
 
 ### <a id="schema-downloadout"></a>`DownloadOut`
@@ -390,6 +421,27 @@ _Poll Target_
 | `imported` | integer | yes |  |
 | `updated` | integer | yes |  |
 | `errors` | string[] | yes |  |
+
+
+### <a id="schema-maintenancejobout"></a>`MaintenanceJobOut`
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id` | integer | yes |  |
+| `kind` | string | yes |  |
+| `status` | string | yes |  |
+| `created_at` | string | yes |  |
+| `started_at` | string \| null | yes |  |
+| `finished_at` | string \| null | yes |  |
+| `result` | object \| null | yes |  |
+| `error` | string \| null | yes |  |
+
+
+### <a id="schema-maintenanceschedulein"></a>`MaintenanceScheduleIn`
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `kind` | string | yes |  |
 
 
 ### <a id="schema-progressout"></a>`ProgressOut`

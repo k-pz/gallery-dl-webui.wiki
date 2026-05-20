@@ -126,7 +126,7 @@ Pack downloaded manga chapter directories into CBZ archives with ComicInfo.xml.
 
 Records are produced by `_ProgressDownloadJob` in `gallery.py` as files complete;
 this module groups them into chapters and packs each into a Komga-compatible CBZ
-at `<output_dir>/<series>/<series> - cNNN[ - title].cbz`.
+at `<output_dir>/<series>/<chapter-name>.cbz` (chapter name from config template).
 
 <a id="backend.downloads.postprocess.coerce_record_from_kwdict"></a>
 
@@ -170,8 +170,12 @@ title-bearing variants ("- Title") all count as already-packed.
 #### run
 
 ```python
-async def run(records: list[FileRecord], output_dir: Path, downloads_dir: Path,
-              delete_raw: bool) -> PostResult
+async def run(
+        records: list[FileRecord],
+        output_dir: Path,
+        downloads_dir: Path,
+        delete_raw: bool,
+        naming_template: str = DEFAULT_CHAPTER_NAMING_TEMPLATE) -> PostResult
 ```
 
 Pack every eligible chapter into a CBZ under `output_dir`.
