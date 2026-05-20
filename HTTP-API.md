@@ -203,6 +203,25 @@ _Schedule Maintenance Job_
 | `422` | [`HTTPValidationError`](#schema-httpvalidationerror) | Validation Error |
 
 
+#### `GET /api/maintenance/jobs/{job_id}/progress`
+
+_Get Maintenance Job Progress_
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| `job_id` | path | integer | yes |  |
+
+
+**Responses**
+
+| Status | Body | Description |
+|---|---|---|
+| `200` | [`MaintenanceProgressOut`](#schema-maintenanceprogressout) | Successful Response |
+| `422` | [`HTTPValidationError`](#schema-httpvalidationerror) | Validation Error |
+
+
 ### output_dirs
 
 #### `GET /api/output-dirs`
@@ -435,6 +454,16 @@ _Poll Target_
 | `finished_at` | string \| null | yes |  |
 | `result` | object \| null | yes |  |
 | `error` | string \| null | yes |  |
+
+
+### <a id="schema-maintenanceprogressout"></a>`MaintenanceProgressOut`
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `status` | string | yes |  |
+| `total` | integer | yes |  |
+| `done` | integer | yes |  |
+| `lines` | string[] | yes |  |
 
 
 ### <a id="schema-maintenanceschedulein"></a>`MaintenanceScheduleIn`

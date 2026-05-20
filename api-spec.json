@@ -513,6 +513,37 @@
         "title": "MaintenanceJobOut",
         "type": "object"
       },
+      "MaintenanceProgressOut": {
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "integer"
+          },
+          "lines": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "status",
+          "total",
+          "done",
+          "lines"
+        ],
+        "title": "MaintenanceProgressOut",
+        "type": "object"
+      },
       "MaintenanceScheduleIn": {
         "properties": {
           "kind": {
@@ -1210,6 +1241,48 @@
           }
         },
         "summary": "Schedule Maintenance Job",
+        "tags": [
+          "maintenance"
+        ]
+      }
+    },
+    "/api/maintenance/jobs/{job_id}/progress": {
+      "get": {
+        "operationId": "getMaintenanceJobProgress",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaintenanceProgressOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Maintenance Job Progress",
         "tags": [
           "maintenance"
         ]

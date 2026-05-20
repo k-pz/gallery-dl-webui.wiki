@@ -128,6 +128,18 @@ Records are produced by `_ProgressDownloadJob` in `gallery.py` as files complete
 this module groups them into chapters and packs each into a Komga-compatible CBZ
 at `<output_dir>/<series>/<chapter-name>.cbz` (chapter name from config template).
 
+<a id="backend.downloads.postprocess.chapter_with_minor"></a>
+
+#### chapter\_with\_minor
+
+```python
+def chapter_with_minor(kwdict: dict[str, Any]) -> str
+```
+
+gallery-dl splits fractional chapter numbers — e.g. "700.5" arrives as
+chapter=700 + chapter_minor=".5". Re-join them so downstream naming keeps
+the decimal suffix.
+
 <a id="backend.downloads.postprocess.coerce_record_from_kwdict"></a>
 
 #### coerce\_record\_from\_kwdict
