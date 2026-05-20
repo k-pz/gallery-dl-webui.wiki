@@ -41,11 +41,16 @@ async def upsert(db: aiosqlite.Connection,
                  url: str,
                  extractor: str | None,
                  output_dir: str | None,
-                 watched: bool = False) -> Target
+                 watched: bool = False,
+                 tags: list[str] | None = None,
+                 reading_direction: str | None = None) -> Target
 ```
 
 Find a target by URL, or create a fresh one. Updates output_dir/extractor
-from the latest submit so the next poll reuses what the user picked.
+from the latest submit so the next poll reuses what the user picked. When
+`tags` / `reading_direction` are supplied, they overwrite whatever the
+target currently has — last submit wins, so the user can re-submit to
+update series metadata.
 
 <a id="backend.targets.service.list_all"></a>
 

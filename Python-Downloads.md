@@ -127,6 +127,56 @@ Pack downloaded manga chapter directories into CBZ archives with ComicInfo.xml.
 Records are produced by `_ProgressDownloadJob` in `gallery.py` as files complete;
 this module groups them into chapters and packs each into a Komga-compatible CBZ
 at `<output_dir>/<series>/<chapter-name>.cbz` (chapter name from config template).
+A Mylar-style `series.json` is written next to each series so Komga can import
+series-level metadata (description, authors, tags, reading direction).
+
+<a id="backend.downloads.postprocess.SeriesMetadata"></a>
+
+## SeriesMetadata Objects
+
+```python
+@dataclass
+class SeriesMetadata()
+```
+
+User-supplied + extractor-derived series-level metadata.
+
+Threaded through postprocessing so the per-chapter ComicInfo and the
+per-series series.json end up with consistent values. `tags` and
+`reading_direction` are user-supplied (defaults pulled from config);
+description, authors, etc. come from gallery-dl when available.
+
+<a id="backend.downloads.postprocess.normalize_reading_direction"></a>
+
+#### normalize\_reading\_direction
+
+```python
+def normalize_reading_direction(value: str | None) -> str
+```
+
+Coerce arbitrary input to one of the known reading-direction tokens.
+
+<a id="backend.downloads.postprocess.normalize_tags"></a>
+
+#### normalize\_tags
+
+```python
+def normalize_tags(value: list[str] | None) -> list[str]
+```
+
+Strip enclosing brackets/quotes/whitespace from each tag; drop blanks.
+
+<a id="backend.downloads.postprocess.strip_enclosing_brackets"></a>
+
+#### strip\_enclosing\_brackets
+
+```python
+def strip_enclosing_brackets(value: str) -> str
+```
+
+Remove a matching pair of enclosing brackets/quotes from a string.
+
+Repeats until no more matching pairs are found (handles `"[Author]"`).
 
 <a id="backend.downloads.postprocess.chapter_with_minor"></a>
 
@@ -177,20 +227,104 @@ True if a CBZ for this chapter exists under output_dir.
 Matches the cbz_target_path stem pattern so re-pack variants ("(1)") and
 title-bearing variants ("- Title") all count as already-packed.
 
+<a id="backend.downloads.postprocess.build_series_json_bytes"></a>
+
+#### build\_series\_json\_bytes
+
+```python
+def build_series_json_bytes(meta: SeriesMetadata,
+                            total_issues: int | None = None) -> bytes
+```
+
+Construct a Mylar-style series.json payload that Komga can import.
+
+Komga reads keys under `metadata` (per their import docs) — we emit the
+handful Komga recognises plus a `reading_direction` hint that future
+metadata pipelines can rely on. Empty values are omitted so Komga doesn't
+overwrite imported defaults with blanks.
+
+<a id="backend.downloads.postprocess.write_series_json"></a>
+
+#### write\_series\_json
+
+```python
+def write_series_json(series_dir: Path, meta: SeriesMetadata,
+                      total_issues: int | None) -> Path
+```
+
+Write `<series_dir>/series.json` atomically. Creates the directory if needed.
+
+<a id="backend.downloads.postprocess.derive_series_metadata"></a>
+
+#### derive\_series\_metadata
+
+```python
+def derive_series_metadata(
+        chapters: list[ChapterRecord],
+        overrides: SeriesMetadata | None = None) -> SeriesMetadata
+```
+
+Combine per-chapter records with user overrides into a single SeriesMetadata.
+
+Overrides win for `tags`, `reading_direction`, and any explicitly-set
+string fields; everything else falls back to the first non-empty value
+seen across the chapters. Author/artist values get bracket-stripped here
+so the series.json + ComicInfo see the same clean name regardless of
+whether the FileRecord went through coerce_record_from_kwdict.
+
 <a id="backend.downloads.postprocess.run"></a>
 
 #### run
 
 ```python
-async def run(
-        records: list[FileRecord],
-        output_dir: Path,
-        downloads_dir: Path,
-        delete_raw: bool,
-        naming_template: str = DEFAULT_CHAPTER_NAMING_TEMPLATE) -> PostResult
+async def run(records: list[FileRecord],
+              output_dir: Path,
+              downloads_dir: Path,
+              delete_raw: bool,
+              naming_template: str = DEFAULT_CHAPTER_NAMING_TEMPLATE,
+              metadata_overrides: SeriesMetadata | None = None) -> PostResult
 ```
 
 Pack every eligible chapter into a CBZ under `output_dir`.
+
+When `metadata_overrides` is supplied, its `tags` and `reading_direction`
+are baked into every per-chapter ComicInfo.xml, and a series.json is
+written under each series subdir so Komga can ingest the description,
+authors, and reading direction.
+
+<a id="backend.downloads.postprocess.MaintenanceCancelled"></a>
+
+## MaintenanceCancelled Objects
+
+```python
+class MaintenanceCancelled(Exception)
+```
+
+Raised by a maintenance routine when its cancel-check fires.
+
+Carries the partial progress accumulated up to the cancel point so the
+caller can persist what actually happened before unwinding.
+
+<a id="backend.downloads.postprocess.regenerate_series_metadata"></a>
+
+#### regenerate\_series\_metadata
+
+```python
+def regenerate_series_metadata(
+        output_root: Path,
+        overrides_for: SeriesOverrideLookup | None = None,
+        progress: RegenProgressSink | None = None,
+        should_cancel: Callable[[], bool] | None = None,
+        exclude_dirs: list[str] | None = None) -> RegenMetadataResult
+```
+
+Walk `output_root`, rewrite ComicInfo.xml + series.json for every series.
+
+Each `<series_dir>` is the parent of one or more CBZs; we rewrite every
+archive (so author normalisation + reading direction + tags propagate),
+then drop a fresh series.json next to them. `overrides_for(series_name)`
+supplies user-set tags / reading direction / description on a per-series
+basis — the maintenance worker plumbs this in from the targets table.
 
 <a id="backend.downloads.service"></a>
 
@@ -220,6 +354,20 @@ Reset a terminal row back to pending so the worker can re-pick it up.
 
 Also clears the cached manifest so the next run re-extracts (the gallery
 may have grown new chapters since the last attempt).
+
+<a id="backend.downloads.service.delete_all"></a>
+
+#### delete\_all
+
+```python
+async def delete_all(db: aiosqlite.Connection) -> int
+```
+
+Drop every row from downloads + download_files. Returns the count deleted.
+
+Used by the rebuild_library maintenance job to fully reset download
+history; targets are preserved (they're the source of truth) and so is
+app_config (user-set knobs).
 
 <a id="backend.downloads.exceptions"></a>
 

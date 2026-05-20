@@ -203,6 +203,25 @@ _Schedule Maintenance Job_
 | `422` | [`HTTPValidationError`](#schema-httpvalidationerror) | Validation Error |
 
 
+#### `POST /api/maintenance/jobs/{job_id}/cancel`
+
+_Cancel Maintenance Job_
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| `job_id` | path | integer | yes |  |
+
+
+**Responses**
+
+| Status | Body | Description |
+|---|---|---|
+| `200` | [`MaintenanceJobOut`](#schema-maintenancejobout) | Successful Response |
+| `422` | [`HTTPValidationError`](#schema-httpvalidationerror) | Validation Error |
+
+
 #### `GET /api/maintenance/jobs/{job_id}/progress`
 
 _Get Maintenance Job Progress_
@@ -353,6 +372,8 @@ _Poll Target_
 | `delete_raw_after_pack` | boolean | yes |  |
 | `default_watch_period` | string \| null | no |  |
 | `chapter_naming_template` | string \| null | no |  |
+| `default_reading_direction` | string \| null | no |  |
+| `postprocess_excluded_dir_names` | string[] \| null | no |  |
 
 
 ### <a id="schema-appconfigout"></a>`AppConfigOut`
@@ -362,9 +383,11 @@ _Poll Target_
 | `postprocess_root` | string \| null | yes |  |
 | `postprocess_default_output_dir` | string \| null | yes |  |
 | `postprocess_known_output_dirs` | string[] | yes |  |
+| `postprocess_excluded_dir_names` | string[] | yes |  |
 | `delete_raw_after_pack` | boolean | yes |  |
 | `default_watch_period` | string | yes |  |
 | `chapter_naming_template` | string | yes |  |
+| `default_reading_direction` | string | yes |  |
 
 
 ### <a id="schema-chapterprogress"></a>`ChapterProgress`
@@ -400,6 +423,8 @@ _Poll Target_
 | `url` | string | yes |  |
 | `output_dir` | string \| null | no |  |
 | `watched` | boolean | no |  |
+| `tags` | string[] \| null | no |  |
+| `reading_direction` | string \| null | no |  |
 
 
 ### <a id="schema-downloadout"></a>`DownloadOut`
@@ -501,6 +526,8 @@ _Poll Target_
 | `last_finished_at` | string \| null | yes |  |
 | `last_created_at` | string \| null | yes |  |
 | `download_count` | integer | yes |  |
+| `tags` | string[] | yes |  |
+| `reading_direction` | string \| null | yes |  |
 
 
 ### <a id="schema-targetupdate"></a>`TargetUpdate`
@@ -510,6 +537,8 @@ _Poll Target_
 | `watched` | boolean \| null | no |  |
 | `watch_period` | string \| null | no |  |
 | `output_dir` | string \| null | no |  |
+| `tags` | string[] \| null | no |  |
+| `reading_direction` | string \| null | no |  |
 
 
 ### <a id="schema-validationerror"></a>`ValidationError`

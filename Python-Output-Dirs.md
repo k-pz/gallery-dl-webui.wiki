@@ -22,12 +22,25 @@ The picker only ever surfaces *direct children* of the configured root:
 a series-level folder like `/mnt/nas/Media/Manga`, never a per-series
 subdir. The packing step writes the series subdirectory itself.
 
+<a id="backend.output_dirs.service.resolve_excluded_dir_names"></a>
+
+#### resolve\_excluded\_dir\_names
+
+```python
+async def resolve_excluded_dir_names(db: aiosqlite.Connection) -> set[str]
+```
+
+Lower-cased set of directory names the picker should hide.
+
+Falls back to DEFAULT_EXCLUDED_DIR_NAMES until the user touches the config.
+
 <a id="backend.output_dirs.service.list_direct_children"></a>
 
 #### list\_direct\_children
 
 ```python
-def list_direct_children(root: Path) -> list[DirEntry]
+def list_direct_children(root: Path,
+                         excluded: set[str] | None = None) -> list[DirEntry]
 ```
 
 Return non-hidden first-level subdirectories of root.
