@@ -374,6 +374,8 @@ _Poll Target_
 | `chapter_naming_template` | string \| null | no |  |
 | `default_reading_direction` | string \| null | no |  |
 | `postprocess_excluded_dir_names` | string[] \| null | no |  |
+| `max_concurrent_downloads` | integer \| null | no |  |
+| `max_parallel_postprocess` | integer \| null | no |  |
 
 
 ### <a id="schema-appconfigout"></a>`AppConfigOut`
@@ -388,6 +390,8 @@ _Poll Target_
 | `default_watch_period` | string | yes |  |
 | `chapter_naming_template` | string | yes |  |
 | `default_reading_direction` | string | yes |  |
+| `max_concurrent_downloads` | integer | yes |  |
+| `max_parallel_postprocess` | integer | yes |  |
 
 
 ### <a id="schema-chapterprogress"></a>`ChapterProgress`

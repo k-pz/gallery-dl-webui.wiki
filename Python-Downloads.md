@@ -277,12 +277,16 @@ whether the FileRecord went through coerce_record_from_kwdict.
 #### run
 
 ```python
-async def run(records: list[FileRecord],
-              output_dir: Path,
-              downloads_dir: Path,
-              delete_raw: bool,
-              naming_template: str = DEFAULT_CHAPTER_NAMING_TEMPLATE,
-              metadata_overrides: SeriesMetadata | None = None) -> PostResult
+async def run(
+        records: list[FileRecord],
+        output_dir: Path,
+        downloads_dir: Path,
+        delete_raw: bool,
+        naming_template: str = DEFAULT_CHAPTER_NAMING_TEMPLATE,
+        metadata_overrides: SeriesMetadata | None = None,
+        max_parallel: int = 1,
+        on_chapter_done: Callable[[str, bool], None] | None = None
+) -> PostResult
 ```
 
 Pack every eligible chapter into a CBZ under `output_dir`.
@@ -291,6 +295,12 @@ When `metadata_overrides` is supplied, its `tags` and `reading_direction`
 are baked into every per-chapter ComicInfo.xml, and a series.json is
 written under each series subdir so Komga can ingest the description,
 authors, and reading direction.
+
+`max_parallel` controls how many chapters are packed concurrently. Each
+pack runs on a thread (zipfile releases the GIL during deflate), so a few
+threads overlap CPU-bound deflate with the shutil.rmtree on the previous
+chapter. Target paths are reserved sequentially before packing kicks off
+so two chapters that resolve to the same stem don't race to the same file.
 
 <a id="backend.downloads.postprocess.MaintenanceCancelled"></a>
 
@@ -311,14 +321,15 @@ caller can persist what actually happened before unwinding.
 
 ```python
 def regenerate_series_metadata(
-        output_root: Path,
+        output_roots: Sequence[Path],
         overrides_for: SeriesOverrideLookup | None = None,
         progress: RegenProgressSink | None = None,
         should_cancel: Callable[[], bool] | None = None,
         exclude_dirs: list[str] | None = None) -> RegenMetadataResult
 ```
 
-Walk `output_root`, rewrite ComicInfo.xml + series.json for every series.
+Walk each of `output_roots`, rewrite ComicInfo.xml + series.json for
+every series found within.
 
 Each `<series_dir>` is the parent of one or more CBZs; we rewrite every
 archive (so author normalisation + reading direction + tags propagate),
@@ -331,6 +342,20 @@ basis — the maintenance worker plumbs this in from the targets table.
 # backend.downloads.service
 
 Database operations on the `downloads` and `download_files` tables.
+
+<a id="backend.downloads.service.claim_next_pending"></a>
+
+#### claim\_next\_pending
+
+```python
+async def claim_next_pending(db: aiosqlite.Connection) -> Download | None
+```
+
+Pick the oldest pending row, flip it to `extracting`, return it.
+
+Two-step (SELECT then guarded UPDATE) so callers don't need RETURNING:
+the UPDATE includes `status = 'pending'` so a slot that lost the race
+sees `rowcount == 0` and retries — at worst we make one more SELECT.
 
 <a id="backend.downloads.service.cancel_pending"></a>
 
@@ -403,6 +428,18 @@ Raised when a row we just mutated has disappeared on us.
 class Worker()
 ```
 
+Background coroutine pool that drains the `downloads` queue.
+
+`Worker` runs N "slots" (asyncio tasks) concurrently; each slot calls
+`service.claim_next_pending`, which is atomic (see its docstring) so two
+slots never end up on the same job. The pool size comes from
+`app_config.max_concurrent_downloads` when available, with a small default.
+
+`request_cancel(id)` signals a per-id flag the gallery-dl worker thread
+polls inside its per-file callback; the bool is single-writer (the event
+loop) / single-reader (the worker thread) so the GIL is the only sync we
+need.
+
 <a id="backend.downloads.worker.Worker.request_cancel"></a>
 
 #### request\_cancel
@@ -411,7 +448,7 @@ class Worker()
 def request_cancel(id_: int) -> bool
 ```
 
-Flag the in-flight job for cancellation. Returns True if it matched.
+Flag an in-flight job for cancellation. Returns True if it matched.
 
 <a id="backend.downloads.live_progress"></a>
 

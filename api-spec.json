@@ -40,6 +40,28 @@
             "title": "Delete Raw After Pack",
             "type": "boolean"
           },
+          "max_concurrent_downloads": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Concurrent Downloads"
+          },
+          "max_parallel_postprocess": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Parallel Postprocess"
+          },
           "postprocess_default_output_dir": {
             "anyOf": [
               {
@@ -103,6 +125,14 @@
             "title": "Delete Raw After Pack",
             "type": "boolean"
           },
+          "max_concurrent_downloads": {
+            "title": "Max Concurrent Downloads",
+            "type": "integer"
+          },
+          "max_parallel_postprocess": {
+            "title": "Max Parallel Postprocess",
+            "type": "integer"
+          },
           "postprocess_default_output_dir": {
             "anyOf": [
               {
@@ -148,7 +178,9 @@
           "delete_raw_after_pack",
           "default_watch_period",
           "chapter_naming_template",
-          "default_reading_direction"
+          "default_reading_direction",
+          "max_concurrent_downloads",
+          "max_parallel_postprocess"
         ],
         "title": "AppConfigOut",
         "type": "object"
