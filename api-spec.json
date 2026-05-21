@@ -1345,6 +1345,50 @@
         ]
       }
     },
+    "/api/logs/tail": {
+      "get": {
+        "description": "SSE stream of the running service's journal entries.\n\nThe response is `text/event-stream`. Two event types are emitted:\n`ready` once at the start carrying `{unit, lines}`, then `log` per entry\ncarrying `{ts_ms, priority, level, message, unit, ident, pid}`. A single\n`error` event is sent if the host doesn't have journalctl available.",
+        "operationId": "tail_logs_api_logs_tail_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "lines",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "maximum": 50000,
+              "minimum": 1,
+              "title": "Lines",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Tail Logs",
+        "tags": [
+          "logs"
+        ]
+      }
+    },
     "/api/maintenance/jobs": {
       "get": {
         "operationId": "listMaintenanceJobs",

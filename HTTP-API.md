@@ -175,6 +175,34 @@ _Import Library_
 | `200` | [`LibraryImportResult`](#schema-libraryimportresult) | Successful Response |
 
 
+### logs
+
+#### `GET /api/logs/tail`
+
+_Tail Logs_
+
+SSE stream of the running service's journal entries.
+
+The response is `text/event-stream`. Two event types are emitted:
+`ready` once at the start carrying `{unit, lines}`, then `log` per entry
+carrying `{ts_ms, priority, level, message, unit, ident, pid}`. A single
+`error` event is sent if the host doesn't have journalctl available.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| `lines` | query | integer | no |  |
+
+
+**Responses**
+
+| Status | Body | Description |
+|---|---|---|
+| `200` | any | Successful Response |
+| `422` | [`HTTPValidationError`](#schema-httpvalidationerror) | Validation Error |
+
+
 ### maintenance
 
 #### `GET /api/maintenance/jobs`
