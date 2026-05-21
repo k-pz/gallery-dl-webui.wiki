@@ -528,6 +528,7 @@ _Poll Target_
 | Property | Type | Required | Description |
 |---|---|---|---|
 | `kind` | string | yes |  |
+| `params` | object \| null | no |  |
 
 
 ### <a id="schema-progressout"></a>`ProgressOut`
