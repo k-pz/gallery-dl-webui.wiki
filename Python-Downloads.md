@@ -31,6 +31,11 @@ Result of a simulation pass: which files we expect, plus discovered metadata.
 directory's kwdict — gallery-dl exposes a per-source metadata dict before
 pages are enumerated, so we capture it without running a real download.
 
+`series_status` is the first kwdict-supplied publication status we manage
+to map to a Komga-compatible label (one of `SERIES_STATUSES`). `None` when
+no directory exposed a recognised status — leaves the target's existing
+value untouched.
+
 <a id="backend.downloads.gallery.Gallery"></a>
 
 ## Gallery Objects
@@ -155,6 +160,21 @@ def normalize_reading_direction(value: str | None) -> str
 ```
 
 Coerce arbitrary input to one of the known reading-direction tokens.
+
+<a id="backend.downloads.postprocess.normalize_series_status"></a>
+
+#### normalize\_series\_status
+
+```python
+def normalize_series_status(value: str | None) -> str
+```
+
+Map an arbitrary publication-status string to a Komga-compatible label.
+
+Returns one of `SERIES_STATUSES` or an empty string when the input is blank
+or doesn't match any known synonym. The empty-string sentinel mirrors the
+rest of `SeriesMetadata` — empty values are dropped from the on-disk
+series.json rather than written as null/blank fields.
 
 <a id="backend.downloads.postprocess.normalize_tags"></a>
 

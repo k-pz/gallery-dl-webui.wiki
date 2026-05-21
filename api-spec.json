@@ -803,6 +803,17 @@
             ],
             "title": "Reading Direction"
           },
+          "series_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Series Status"
+          },
           "tags": {
             "items": {
               "type": "string"
@@ -846,7 +857,8 @@
           "last_created_at",
           "download_count",
           "tags",
-          "reading_direction"
+          "reading_direction",
+          "series_status"
         ],
         "title": "TargetOut",
         "type": "object"
@@ -874,6 +886,17 @@
               }
             ],
             "title": "Reading Direction"
+          },
+          "series_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Series Status"
           },
           "tags": {
             "anyOf": [

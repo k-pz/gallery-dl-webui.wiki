@@ -532,6 +532,7 @@ _Poll Target_
 | `download_count` | integer | yes |  |
 | `tags` | string[] | yes |  |
 | `reading_direction` | string \| null | yes |  |
+| `series_status` | string \| null | yes |  |
 
 
 ### <a id="schema-targetupdate"></a>`TargetUpdate`
@@ -543,6 +544,7 @@ _Poll Target_
 | `output_dir` | string \| null | no |  |
 | `tags` | string[] \| null | no |  |
 | `reading_direction` | string \| null | no |  |
+| `series_status` | string \| null | no |  |
 
 
 ### <a id="schema-validationerror"></a>`ValidationError`

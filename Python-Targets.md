@@ -84,6 +84,22 @@ async def set_name(db: aiosqlite.Connection, id_: int,
 
 Capture or refresh the human-readable series name (no-op when empty).
 
+<a id="backend.targets.service.set_series_status"></a>
+
+#### set\_series\_status
+
+```python
+async def set_series_status(db: aiosqlite.Connection, id_: int,
+                            status: str) -> Target | None
+```
+
+Persist a freshly auto-detected publication status (no-op when empty).
+
+Called by the download worker after the manifest simulation pass surfaces a
+normalised status from gallery-dl. We never overwrite an existing value
+here — the user's explicit PATCH always wins; auto-detect only fills the
+initial blank or refines a previously-blank target.
+
 <a id="backend.targets.utils"></a>
 
 # backend.targets.utils
