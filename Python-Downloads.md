@@ -36,6 +36,11 @@ to map to a Komga-compatible label (one of `SERIES_STATUSES`). `None` when
 no directory exposed a recognised status — leaves the target's existing
 value untouched.
 
+`series_tags` is the first non-empty list of tags/genres surfaced by any
+directory's kwdict (gallery-dl extractors variously expose this as `tags`,
+`genres`, or `genre`). `None` when no directory exposed any — leaves the
+target's existing value untouched.
+
 <a id="backend.downloads.gallery.Gallery"></a>
 
 ## Gallery Objects

@@ -100,6 +100,21 @@ normalised status from gallery-dl. We never overwrite an existing value
 here — the user's explicit PATCH always wins; auto-detect only fills the
 initial blank or refines a previously-blank target.
 
+<a id="backend.targets.service.set_series_tags"></a>
+
+#### set\_series\_tags
+
+```python
+async def set_series_tags(db: aiosqlite.Connection, id_: int,
+                          tags: list[str]) -> Target | None
+```
+
+Persist freshly auto-detected series tags/genres (no-op when empty).
+
+Fill-only: same shape as `set_series_status`. The user's explicit PATCH (or
+a re-submit that carries tags) always wins; auto-detect only populates
+targets whose tags column is NULL or an empty JSON array.
+
 <a id="backend.targets.utils"></a>
 
 # backend.targets.utils
