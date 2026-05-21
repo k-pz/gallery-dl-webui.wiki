@@ -16,6 +16,25 @@ Auto-generated from `backend.downloads`.
 
 # backend.downloads.gallery
 
+<a id="backend.downloads.gallery.MetadataResult"></a>
+
+## MetadataResult Objects
+
+```python
+@dataclass
+class MetadataResult()
+```
+
+What a metadata-only sim pass discovers about a series.
+
+`series_name`, `series_status`, and `series_tags` mirror the same fields
+on `Manifest` (sourced from the same kwdict). `chapter_dates` maps
+`(manga_name, chapter_string)` to an ISO `YYYY-MM-DD` date when the
+extractor surfaced one — extractors that derive chapter dates from the
+chapter page itself (kaliscan et al.) won't populate this until the
+chapter has been visited; mangadex-style API extractors fill it from the
+series-level chapter list.
+
 <a id="backend.downloads.gallery.Manifest"></a>
 
 ## Manifest Objects
@@ -71,6 +90,22 @@ name we observed in any directory's metadata.
 When `skip_chapter` is supplied, manifest entries belonging to chapters
 the callable identifies as already-done are omitted, so progress
 accounting reflects only the work the real download will perform.
+
+<a id="backend.downloads.gallery.Gallery.extract_metadata"></a>
+
+#### extract\_metadata
+
+```python
+def extract_metadata(url: str) -> MetadataResult
+```
+
+Run a metadata-only sim: capture per-chapter and series-level
+kwdict fields without enumerating page URLs.
+
+Used by the regen maintenance job to rediscover series status, tags,
+and chapter release dates against the upstream extractor — the
+normal `extract_manifest` would also work but spends time fetching
+page lists for chapters we already have on disk.
 
 <a id="backend.downloads.gallery.Gallery.run_download"></a>
 
@@ -202,6 +237,21 @@ def strip_enclosing_brackets(value: str) -> str
 Remove a matching pair of enclosing brackets/quotes from a string.
 
 Repeats until no more matching pairs are found (handles `"[Author]"`).
+
+<a id="backend.downloads.postprocess.date_iso"></a>
+
+#### date\_iso
+
+```python
+def date_iso(value: Any) -> str
+```
+
+Coerce a gallery-dl `date` kwdict value to a YYYY-MM-DD string.
+
+Extractors variously expose the chapter publication timestamp as a
+`datetime` (parsed via gallery-dl's helpers) or as a pre-formatted string.
+Anything else round-trips through `str(value)` — same fallback as the
+rest of the kwdict-coercion helpers.
 
 <a id="backend.downloads.postprocess.chapter_with_minor"></a>
 
@@ -350,7 +400,9 @@ def regenerate_series_metadata(
         overrides_for: SeriesOverrideLookup | None = None,
         progress: RegenProgressSink | None = None,
         should_cancel: Callable[[], bool] | None = None,
-        exclude_dirs: list[str] | None = None) -> RegenMetadataResult
+        exclude_dirs: list[str] | None = None,
+        chapter_date_for: ChapterDateLookup | None = None
+) -> RegenMetadataResult
 ```
 
 Walk each of `output_roots`, rewrite ComicInfo.xml + series.json for
@@ -361,6 +413,8 @@ archive (so author normalisation + reading direction + tags propagate),
 then drop a fresh series.json next to them. `overrides_for(series_name)`
 supplies user-set tags / reading direction / description on a per-series
 basis — the maintenance worker plumbs this in from the targets table.
+`chapter_date_for(series_name, chapter)`, when supplied, lets the regen
+backfill chapter release dates rediscovered from the upstream extractor.
 
 <a id="backend.downloads.service"></a>
 
