@@ -416,6 +416,14 @@ basis — the maintenance worker plumbs this in from the targets table.
 `chapter_date_for(series_name, chapter)`, when supplied, lets the regen
 backfill chapter release dates rediscovered from the upstream extractor.
 
+The traversal runs in two phases. Phase 1 reads every CBZ's ComicInfo.xml
+so the chapter list per series is known up front; nothing is written to
+disk yet. Phase 2 walks the discovered series; for each one the fresh
+series.json is written FIRST, and only then are the per-chapter CBZs
+rewritten. Importers that mtime-watch series.json (Komga in particular)
+therefore see the series-level update before per-chapter ComicInfo
+changes start to ripple in.
+
 <a id="backend.downloads.service"></a>
 
 # backend.downloads.service
