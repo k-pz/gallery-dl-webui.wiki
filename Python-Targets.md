@@ -115,6 +115,21 @@ Fill-only: same shape as `set_series_status`. The user's explicit PATCH (or
 a re-submit that carries tags) always wins; auto-detect only populates
 targets whose tags column is NULL or an empty JSON array.
 
+<a id="backend.targets.service.unwatch_ended"></a>
+
+#### unwatch\_ended
+
+```python
+async def unwatch_ended(db: aiosqlite.Connection) -> list[int]
+```
+
+Flip `watched = 0` on every watched target whose series_status is "Ended".
+
+Returns the ids of the rows that were actually flipped, so callers can fan
+out events / log a per-target line without re-querying. Targets that are
+Ended but already unwatched aren't touched (and aren't reported), which
+keeps the count meaningful when re-running the job is a no-op.
+
 <a id="backend.targets.utils"></a>
 
 # backend.targets.utils
