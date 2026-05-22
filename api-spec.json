@@ -950,6 +950,99 @@
         "title": "TargetUpdate",
         "type": "object"
       },
+      "UpdateCheckOut": {
+        "description": "Snapshot returned by `/api/maintenance/update-check`.\n\nAll fields are nullable because the underlying check has several\ninert outcomes (no git metadata, network unreachable, non-GitHub\norigin); `reason` carries the machine-readable label for those.",
+        "properties": {
+          "behind": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Behind"
+          },
+          "branch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Branch"
+          },
+          "current_sha": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Sha"
+          },
+          "latest_committed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Committed At"
+          },
+          "latest_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Message"
+          },
+          "latest_sha": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Sha"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "branch",
+          "current_sha",
+          "latest_sha",
+          "latest_message",
+          "latest_committed_at",
+          "behind",
+          "reason"
+        ],
+        "title": "UpdateCheckOut",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -1544,6 +1637,50 @@
           }
         },
         "summary": "Get Maintenance Job Progress",
+        "tags": [
+          "maintenance"
+        ]
+      }
+    },
+    "/api/maintenance/update-check": {
+      "get": {
+        "description": "Compare the installed checkout to upstream main on GitHub.\n\n`force=true` bypasses the 60 s in-process cache for an explicit refresh\nbutton; default polling reuses the cached result so the UI can refetch\naggressively without burning GitHub's anon rate limit.",
+        "operationId": "checkForUpdates",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "force",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Force",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateCheckOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Check For Updates Endpoint",
         "tags": [
           "maintenance"
         ]

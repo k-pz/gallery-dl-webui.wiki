@@ -269,6 +269,31 @@ _Get Maintenance Job Progress_
 | `422` | [`HTTPValidationError`](#schema-httpvalidationerror) | Validation Error |
 
 
+#### `GET /api/maintenance/update-check`
+
+_Check For Updates Endpoint_
+
+Compare the installed checkout to upstream main on GitHub.
+
+`force=true` bypasses the 60 s in-process cache for an explicit refresh
+button; default polling reuses the cached result so the UI can refetch
+aggressively without burning GitHub's anon rate limit.
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| `force` | query | boolean | no |  |
+
+
+**Responses**
+
+| Status | Body | Description |
+|---|---|---|
+| `200` | [`UpdateCheckOut`](#schema-updatecheckout) | Successful Response |
+| `422` | [`HTTPValidationError`](#schema-httpvalidationerror) | Validation Error |
+
+
 ### output_dirs
 
 #### `GET /api/output-dirs`
@@ -574,6 +599,25 @@ _Poll Target_
 | `tags` | string[] \| null | no |  |
 | `reading_direction` | string \| null | no |  |
 | `series_status` | string \| null | no |  |
+
+
+### <a id="schema-updatecheckout"></a>`UpdateCheckOut`
+
+Snapshot returned by `/api/maintenance/update-check`.
+
+All fields are nullable because the underlying check has several
+inert outcomes (no git metadata, network unreachable, non-GitHub
+origin); `reason` carries the machine-readable label for those.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `branch` | string \| null | yes |  |
+| `current_sha` | string \| null | yes |  |
+| `latest_sha` | string \| null | yes |  |
+| `latest_message` | string \| null | yes |  |
+| `latest_committed_at` | string \| null | yes |  |
+| `behind` | boolean \| null | yes |  |
+| `reason` | string \| null | yes |  |
 
 
 ### <a id="schema-validationerror"></a>`ValidationError`
