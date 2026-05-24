@@ -546,12 +546,11 @@ Raised when a row we just mutated has disappeared on us.
 class Worker()
 ```
 
-Background coroutine pool that drains the `downloads` queue.
+Background coroutine that drains the `downloads` queue one job at a time.
 
-`Worker` runs N "slots" (asyncio tasks) concurrently; each slot calls
-`service.claim_next_pending`, which is atomic (see its docstring) so two
-slots never end up on the same job. The pool size comes from
-`app_config.max_concurrent_downloads` when available, with a small default.
+Strictly serial: one job in flight, ever. The loop calls
+`service.claim_next_pending` (atomic — see its docstring) to grab the
+next pending row, processes it to terminal, then loops.
 
 `request_cancel(id)` signals a per-id flag the gallery-dl worker thread
 polls inside its per-file callback; the bool is single-writer (the event
