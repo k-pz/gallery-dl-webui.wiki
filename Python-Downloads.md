@@ -27,25 +27,6 @@ class MetadataResult()
 
 What a metadata-only sim pass discovers about a series.
 
-`series_name`, `series_status`, and `series_tags` mirror the same fields
-on `Manifest` (sourced from the same kwdict). `chapter_dates` maps
-`(manga_name, chapter_string)` to an ISO `YYYY-MM-DD` date when the
-extractor surfaced one — extractors that derive chapter dates from the
-chapter page itself (kaliscan et al.) won't populate this until the
-chapter has been visited; mangadex-style API extractors fill it from the
-series-level chapter list.
-
-<a id="backend.downloads.gallery.Manifest"></a>
-
-## Manifest Objects
-
-```python
-@dataclass
-class Manifest()
-```
-
-Result of a simulation pass: which files we expect, plus discovered metadata.
-
 `series_name` is the first non-empty `manga` (or `series`) value seen in any
 directory's kwdict — gallery-dl exposes a per-source metadata dict before
 pages are enumerated, so we capture it without running a real download.
@@ -59,6 +40,13 @@ value untouched.
 directory's kwdict (gallery-dl extractors variously expose this as `tags`,
 `genres`, or `genre`). `None` when no directory exposed any — leaves the
 target's existing value untouched.
+
+`chapter_dates` maps `(manga_name, chapter_string)` to an ISO `YYYY-MM-DD`
+date when the extractor surfaced one — extractors that derive chapter
+dates from the chapter page itself (kaliscan et al.) won't populate this
+until the chapter has been visited; mangadex-style API extractors fill it
+from the series-level chapter list. `len(chapter_dates)` is the discovered
+chapter count.
 
 <a id="backend.downloads.gallery.Gallery"></a>
 
@@ -74,23 +62,6 @@ Configures gallery-dl's global state on construction. Constructing more
 than one instance per process is supported but will overwrite the previous
 configuration.
 
-<a id="backend.downloads.gallery.Gallery.extract_manifest"></a>
-
-#### extract\_manifest
-
-```python
-def extract_manifest(url: str,
-                     skip_chapter: SkipChapterFn | None = None) -> Manifest
-```
-
-Run gallery-dl in simulate mode; return the expected files (as paths
-relative to the configured downloads directory) plus the first series
-name we observed in any directory's metadata.
-
-When `skip_chapter` is supplied, manifest entries belonging to chapters
-the callable identifies as already-done are omitted, so progress
-accounting reflects only the work the real download will perform.
-
 <a id="backend.downloads.gallery.Gallery.extract_metadata"></a>
 
 #### extract\_metadata
@@ -102,10 +73,10 @@ def extract_metadata(url: str) -> MetadataResult
 Run a metadata-only sim: capture per-chapter and series-level
 kwdict fields without enumerating page URLs.
 
-Used by the regen maintenance job to rediscover series status, tags,
-and chapter release dates against the upstream extractor — the
-normal `extract_manifest` would also work but spends time fetching
-page lists for chapters we already have on disk.
+Used by the download worker to discover the chapter list (and seed
+series metadata) before a real download starts, and by the regen
+maintenance job to rediscover series status, tags, and chapter
+release dates against the upstream extractor.
 
 <a id="backend.downloads.gallery.Gallery.run_download"></a>
 
@@ -143,25 +114,58 @@ Active means the worker is still touching it; terminal means it is settled.
 
 # backend.downloads.progress
 
+<a id="backend.downloads.progress.chapter_progress"></a>
+
+#### chapter\_progress
+
+```python
+def chapter_progress(
+        chapter_names: list[str],
+        downloads_dir: Path,
+        download_status: str = "running",
+        postprocess_status: str | None = None) -> list[ChapterProgress]
+```
+
+Settle-time progress: no live record stream, so per-chapter completion
+state is inferred from the overall job status.
+
+`downloads_dir` is unused (kept for API compatibility) — without the live
+record stream we can't map a chapter back to its on-disk directory.
+
 <a id="backend.downloads.progress.chapter_progress_from_completed"></a>
 
 #### chapter\_progress\_from\_completed
 
 ```python
 def chapter_progress_from_completed(
-        relpaths: list[str],
+        chapter_names: list[str],
         completed: list[str],
         download_status: str = "running",
         postprocess_status: str | None = None) -> list[ChapterProgress]
 ```
 
-Like chapter_progress, but counts matches against an in-memory set of
-completed relpaths instead of scanning the filesystem. Stem matching is
-preserved so a real-extension/simulated-extension mismatch still resolves.
+Live-time progress: count unique chapter directories observed in the
+record stream and mark the first N rows as downloaded (order-based).
 
-The in-memory snapshot is only used while the download is live, so dir
-existence is implied (true) and the stage never reports "completed" from
-the disk signal — that path is only reached via `postprocess_status`.
+Gallery-dl downloads chapter-by-chapter, so "N unique chapter directories
+have received at least one file" maps cleanly to "the first N rows in our
+chapter manifest are at least started". The last started chapter is
+technically mid-flight, but `downloaded` is the closest stage label and
+flips to `completed` once the job settles.
+
+<a id="backend.downloads.progress.count_present_chapters"></a>
+
+#### count\_present\_chapters
+
+```python
+def count_present_chapters(records_paths: list[Path]) -> int
+```
+
+Count unique chapter directories represented in a list of file paths.
+
+Used by the worker to derive `files_downloaded` (now: chapters downloaded)
+from the FileRecords returned by a real download run, or from the live
+snapshot when a download fails mid-flight.
 
 <a id="backend.downloads.postprocess"></a>
 
@@ -443,6 +447,33 @@ Pick the oldest pending row, flip it to `extracting`, return it.
 Two-step (SELECT then guarded UPDATE) so callers don't need RETURNING:
 the UPDATE includes `status = 'pending'` so a slot that lost the race
 sees `rowcount == 0` and retries — at worst we make one more SELECT.
+
+<a id="backend.downloads.service.save_manifest"></a>
+
+#### save\_manifest
+
+```python
+async def save_manifest(db: aiosqlite.Connection, download_id: int,
+                        chapter_names: list[str]) -> None
+```
+
+Persist the chapter list discovered by the metadata pull.
+
+Each chapter gets one row in `download_files`; we reuse that table even
+though the rows no longer represent individual files. `files_expected`
+and `chapters_total` both equal the chapter count — the legacy
+`files_*` columns are kept in sync so older UI fallbacks keep working.
+
+<a id="backend.downloads.service.get_manifest"></a>
+
+#### get\_manifest
+
+```python
+async def get_manifest(db: aiosqlite.Connection,
+                       download_id: int) -> list[str]
+```
+
+Return the chapter-name list previously saved by `save_manifest`.
 
 <a id="backend.downloads.service.cancel_pending"></a>
 
