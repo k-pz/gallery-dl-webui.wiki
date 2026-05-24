@@ -29,6 +29,20 @@ All persistent state lives in one aiosqlite database (`jobs.db`); each domain's
 `service.py` runs its queries against the connection opened here. Schema and
 migrations live in this one place so the DB shape has a single source of truth.
 
+<a id="backend.database.insert_returning_id"></a>
+
+#### insert\_returning\_id
+
+```python
+async def insert_returning_id(db: aiosqlite.Connection, sql: str,
+                              params: Iterable[object]) -> int
+```
+
+Run an INSERT and return its lastrowid, failing loud if it's missing.
+
+Centralises the cursor.lastrowid dance so callers never have to assert
+(asserts get stripped under `python -O`; the DB layer should fail loud).
+
 <a id="backend.database.open_database"></a>
 
 #### open\_database
